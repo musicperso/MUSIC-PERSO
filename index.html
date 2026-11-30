@@ -1,108 +1,270 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MUSIC PERSO</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080808;color:#f5f1e7;font-family:Arial,sans-serif}header{padding:18px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #40331c;position:sticky;top:0;background:#090909;z-index:5}.gold,h1,h2{color:#d8b45c}.gold{font-weight:bold;letter-spacing:2px}a{color:#d8b45c}.hero{text-align:center;padding:58px 18px;background:radial-gradient(#332818,#080808 70%)}h1{font-size:clamp(34px,7vw,58px)}.wrap{max-width:960px;margin:auto;padding:24px 16px}.box,.song{background:#141414;border:1px solid #40331c;border-radius:12px;padding:18px;margin:12px 0}.btn{display:inline-block;background:#d8b45c;color:#080808;padding:12px 18px;border:0;border-radius:7px;font-weight:bold;cursor:pointer}.btn.secondary{background:#29251c;color:#e6c878;border:1px solid #66522a}input,select,textarea{width:100%;padding:12px;margin:8px 0 14px;background:#080808;color:white;border:1px solid #4a3a20;border-radius:7px}textarea{min-height:90px}label{font-size:14px}.songs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.song{cursor:pointer}.cover{width:100%;height:150px;object-fit:cover;border-radius:8px;background:linear-gradient(135deg,#48371c,#111);display:grid;place-items:center;color:#d8b45c;font-size:40px}.muted{color:#aaa;font-size:14px}#detail,#admin{display:none}#detail.show,#admin.show{display:block}#songs.hide{display:none}footer{text-align:center;padding:28px;color:#888}audio{width:100%;margin:10px 0}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.comment{border-bottom:1px solid #333;padding:8px 0;overflow-wrap:anywhere}.status{font-size:14px;color:#d8b45c;min-height:20px}.small{font-size:12px;color:#aaa}button:disabled{opacity:.5;cursor:not-allowed}
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:#f5f1e7;font-family:Arial,sans-serif}
+header{padding:18px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #40331c;position:sticky;top:0;background:#090909;z-index:10}
+.gold,h1,h2{color:#d8b45c}.gold{font-weight:bold;letter-spacing:2px}
+a{color:#d8b45c;text-decoration:none}
+nav{display:flex;gap:18px}
+.hero{text-align:center;padding:58px 18px;background:radial-gradient(#332818,#080808 70%)}
+h1{font-size:clamp(34px,7vw,58px)}
+.wrap{max-width:960px;margin:auto;padding:24px 16px}
+.box,.song{background:#141414;border:1px solid #40331c;border-radius:12px;padding:18px;margin:12px 0}
+.btn{display:inline-block;background:#d8b45c;color:#080808;padding:12px 18px;border:0;border-radius:7px;font-weight:bold;cursor:pointer}
+.btn.secondary{background:#29251c;color:#e6c878;border:1px solid #66522a}
+input,select,textarea{width:100%;padding:12px;margin:8px 0 14px;background:#080808;color:white;border:1px solid #4a3a20;border-radius:7px}
+textarea{min-height:90px}label{font-size:14px}
+.songs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.song{cursor:pointer}.cover{width:100%;height:150px;object-fit:cover;border-radius:8px;background:linear-gradient(135deg,#48371c,#111);display:grid;place-items:center;color:#d8b45c;font-size:40px}
+.muted{color:#aaa;font-size:14px}
+#detail,#admin{display:none}
+#detail.show,#admin.show{display:block}
+#songs.hide{display:none}
+footer{text-align:center;padding:28px;color:#888}
+audio{width:100%;margin:10px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.comment{border-bottom:1px solid #333;padding:8px 0;overflow-wrap:anywhere}
+.status{font-size:14px;color:#d8b45c;min-height:20px}
+.small{font-size:12px;color:#aaa}
+button:disabled{opacity:.5;cursor:not-allowed}
+[hidden]{display:none!important}
+@media(max-width:480px){header{padding:14px 12px}nav{gap:12px;font-size:14px}.wrap{padding:20px 12px}}
 </style>
 </head>
 <body>
-<header><span class="gold">MUSIC PERSO</span><nav><a href="#community">Community</a>　<a href="#admin">Admin</a></nav></header>
-<section class="hero"><p class="gold">UNE CHANSON, UNE HISTOIRE</p><h1>Votre histoire.<br>Votre musique.</h1><p>Faites créer une chanson personnalisée pour raconter vos émotions, vos souvenirs et vos dédicaces.</p><a class="btn" href="#commande">Commander</a></section>
-<section class="wrap" id="commande"><h2>Commander une chanson</h2><form id="order" class="box">
-<label>Votre nom *</label><input id="client" required>
-<label>WhatsApp *</label><input id="whatsapp" type="tel" required placeholder="+237...">
-<label>Style musical</label><input id="style" placeholder="Afro, R&B, rap, gospel...">
-<label>Voix</label><select id="voice"><option>Masculine</option><option>Féminine</option><option>Duo</option><option>Au choix</option></select>
-<label>Ambiance</label><input id="mood" placeholder="Romantique, triste, joyeuse...">
-<label>Durée</label><select id="duration"><option>1–2 minutes</option><option>2–3 minutes</option><option>3–4 minutes</option></select>
-<label>Votre histoire / thème *</label><textarea id="story" required></textarea>
-<label>Prénoms ou dédicaces</label><input id="dedication">
-<button class="btn">Envoyer ma demande sur WhatsApp</button></form></section>
-<section class="wrap" id="community"><h2>🎵 MUSIC PERSO COMMUNITY</h2><p class="muted">Tout le monde peut écouter, aimer et commenter sans créer de compte.</p>
-<div id="songs" class="songs"><p class="muted">Chargement des chansons…</p></div>
-<div id="detail"><button class="btn secondary" id="back">← Retour</button><div class="box">
-<img id="detailCover" class="cover" alt="Pochette de la chanson"><h2 id="detailTitle"></h2><p id="detailArtist" class="muted"></p><p id="detailDescription"></p><audio id="audio" controls preload="none"></audio>
-<p>Lectures : <b id="plays">0</b></p><button class="btn" id="like">♡ J'aime <span id="likes">0</span></button>
-<h3>Commentaires</h3><div id="comments"></div>
-<form id="commentform"><label>Votre prénom</label><input id="commentName" maxlength="40" required placeholder="Votre prénom"><label>Votre commentaire</label><textarea id="commentText" maxlength="1000" required placeholder="Écrivez un commentaire…"></textarea><button class="btn">Publier</button></form><p id="commentStatus" class="status"></p>
-</div></div></section>
-<section class="wrap" id="admin"><h2>Espace administrateur</h2><div class="box" id="loginBox"><p class="muted">Connecte-toi avec le compte administrateur créé dans Supabase Authentication.</p><form id="loginForm"><label>Email administrateur</label><input id="adminEmail" type="email" required><label>Mot de passe</label><input id="adminPassword" type="password" required><button class="btn">Se connecter</button></form><p id="loginStatus" class="status"></p></div>
-<div class="box" id="publishBox" hidden><div class="row"><h3>Publier une chanson</h3><button class="btn secondary" id="logout" type="button">Déconnexion</button></div>
-<form id="publishForm"><label>Titre *</label><input id="songTitle" required maxlength="120"><label>Nom de l’artiste *</label><input id="songArtist" required maxlength="100"><label>Description</label><textarea id="songDescription" maxlength="1000"></textarea><label>Fichier audio MP3 *</label><input id="songAudio" type="file" accept="audio/mpeg,audio/mp3,audio/*" required><label>Pochette (facultatif)</label><input id="songCover" type="file" accept="image/*"><button class="btn">Téléverser et publier</button></form><p id="publishStatus" class="status"></p><p class="small">Les fichiers sont stockés dans les buckets publics music-audio et music-covers.</p></div></section>
+<header>
+  <a class="gold" href="#top" id="homeLink">MUSIC PERSO</a>
+  <nav>
+    <a href="#community" id="communityLink">Community</a>
+    <a href="#admin" id="adminLink">Admin</a>
+  </nav>
+</header>
+
+<section class="hero" id="top">
+  <p class="gold">UNE CHANSON, UNE HISTOIRE</p>
+  <h1>Votre histoire.<br>Votre musique.</h1>
+  <p>Faites créer une chanson personnalisée pour raconter vos émotions, vos souvenirs et vos dédicaces.</p>
+  <a class="btn" href="#commande">Commander</a>
+</section>
+
+<section class="wrap" id="commande">
+  <h2>Commander une chanson</h2>
+  <form id="order" class="box">
+    <label for="client">Votre nom *</label><input id="client" required>
+    <label for="whatsapp">WhatsApp *</label><input id="whatsapp" type="tel" required placeholder="+237...">
+    <label for="style">Style musical</label><input id="style" placeholder="Afro, R&amp;B, rap, gospel...">
+    <label for="voice">Voix</label><select id="voice"><option>Masculine</option><option>Féminine</option><option>Duo</option><option>Au choix</option></select>
+    <label for="mood">Ambiance</label><input id="mood" placeholder="Romantique, triste, joyeuse...">
+    <label for="duration">Durée</label><select id="duration"><option>1–2 minutes</option><option>2–3 minutes</option><option>3–4 minutes</option></select>
+    <label for="story">Votre histoire / thème *</label><textarea id="story" required></textarea>
+    <label for="dedication">Prénoms ou dédicaces</label><input id="dedication">
+    <button class="btn" type="submit">Envoyer ma demande sur WhatsApp</button>
+  </form>
+</section>
+
+<section class="wrap" id="community">
+  <h2>🎵 MUSIC PERSO COMMUNITY</h2>
+  <p class="muted">Tout le monde peut écouter, aimer et commenter sans créer de compte.</p>
+  <div id="songs" class="songs"><p class="muted">Chargement des chansons…</p></div>
+  <div id="detail">
+    <button class="btn secondary" id="back" type="button">← Retour</button>
+    <div class="box">
+      <img id="detailCover" class="cover" alt="Pochette de la chanson">
+      <h2 id="detailTitle"></h2><p id="detailArtist" class="muted"></p><p id="detailDescription"></p>
+      <audio id="audio" controls preload="none"></audio>
+      <p>Lectures : <b id="plays">0</b></p>
+      <button class="btn" id="like" type="button">♡ J'aime <span id="likes">0</span></button>
+      <h3>Commentaires</h3><div id="comments"></div>
+      <form id="commentform">
+        <label for="commentName">Votre prénom</label><input id="commentName" maxlength="40" required placeholder="Votre prénom">
+        <label for="commentText">Votre commentaire</label><textarea id="commentText" maxlength="1000" required placeholder="Écrivez un commentaire…"></textarea>
+        <button class="btn" type="submit">Publier</button>
+      </form>
+      <p id="commentStatus" class="status"></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="admin">
+  <h2>Espace administrateur</h2>
+  <div class="box" id="loginBox">
+    <p class="muted">Connecte-toi avec l'adresse email et le mot de passe du compte administrateur créé dans Supabase Authentication.</p>
+    <form id="loginForm">
+      <label for="adminEmail">Email administrateur</label><input id="adminEmail" type="email" required>
+      <label for="adminPassword">Mot de passe</label><input id="adminPassword" type="password" required>
+      <button class="btn" type="submit">Se connecter</button>
+    </form>
+    <p id="loginStatus" class="status"></p>
+  </div>
+  <div class="box" id="publishBox" hidden>
+    <div class="row"><h3>Publier une chanson</h3><button class="btn secondary" id="logout" type="button">Déconnexion</button></div>
+    <form id="publishForm">
+      <label for="songTitle">Titre *</label><input id="songTitle" required maxlength="120">
+      <label for="songArtist">Nom de l’artiste *</label><input id="songArtist" required maxlength="100">
+      <label for="songDescription">Description</label><textarea id="songDescription" maxlength="1000"></textarea>
+      <label for="songAudio">Fichier audio MP3 *</label><input id="songAudio" type="file" accept="audio/mpeg,audio/mp3,audio/*" required>
+      <label for="songCover">Pochette (facultatif)</label><input id="songCover" type="file" accept="image/*">
+      <button class="btn" type="submit">Téléverser et publier</button>
+    </form>
+    <p id="publishStatus" class="status"></p>
+    <p class="small">Les fichiers sont stockés dans les buckets publics music-audio et music-covers.</p>
+  </div>
+</section>
 <footer>© MUSIC PERSO</footer>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+"use strict";
 const SUPABASE_URL="https://ulkyxldjvifjchcyhsvz.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_fM3G6OiAQjg_I5EHtvlPBw_GkuM06SF";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
-let currentSong=null, songsCache=[];
-function visitorId(){let id=localStorage.getItem("musicperso_visitor");if(!id){id=crypto.randomUUID();localStorage.setItem("musicperso_visitor",id)}return id}
+let currentSong=null,songsCache=[];
+
+function showSection(name){
+  if(name==="admin"){
+    $("admin").classList.add("show");
+    $("detail").classList.remove("show");
+    $("songs").classList.remove("hide");
+    $("admin").scrollIntoView({behavior:"smooth",block:"start"});
+  }else if(name==="community"){
+    $("admin").classList.remove("show");
+    $("detail").classList.remove("show");
+    $("songs").classList.remove("hide");
+    $("community").scrollIntoView({behavior:"smooth",block:"start"});
+  }else if(name==="top"){
+    $("admin").classList.remove("show");
+    $("detail").classList.remove("show");
+    $("songs").classList.remove("hide");
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+}
+$("adminLink").addEventListener("click",e=>{e.preventDefault();history.replaceState(null,"","#admin");showSection("admin")});
+$("communityLink").addEventListener("click",e=>{e.preventDefault();history.replaceState(null,"","#community");showSection("community")});
+$("homeLink").addEventListener("click",e=>{e.preventDefault();history.replaceState(null,"","#top");showSection("top")});
+
+function visitorId(){
+  let id=localStorage.getItem("musicperso_visitor");
+  if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());localStorage.setItem("musicperso_visitor",id)}
+  return id;
+}
 function safeText(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function publicUrl(bucket,path){return path?db.storage.from(bucket).getPublicUrl(path).data.publicUrl:""}
 function showStatus(id,msg){$(id).textContent=msg}
+
 async function loadSongs(){
- const {data,error}=await db.from("songs").select("id,title,artist,description,audio_path,cover_path,plays,likes,created_at").eq("published",true).order("created_at",{ascending:false});
- if(error){$("songs").innerHTML='<p class="muted">Impossible de charger les chansons. Vérifie les paramètres Supabase.</p>';console.error(error);return}
- songsCache=data||[];
- if(!songsCache.length){$("songs").innerHTML='<p class="muted">Aucune chanson publiée pour le moment. Reviens bientôt !</p>';return}
- $("songs").innerHTML=songsCache.map(s=>`<article class="song" data-id="${safeText(s.id)}"><img class="cover" src="${safeText(publicUrl("music-covers",s.cover_path))}" alt="" onerror="this.style.display='none'"><h3>${safeText(s.title)}</h3><p class="muted">${safeText(s.artist)} · ▶ ${Number(s.plays)||0} lectures · ♥ ${Number(s.likes)||0}</p></article>`).join("");
- document.querySelectorAll(".song[data-id]").forEach(el=>el.addEventListener("click",()=>openSong(el.dataset.id)));
+  $("songs").innerHTML='<p class="muted">Chargement des chansons…</p>';
+  const {data,error}=await db.from("songs").select("id,title,artist,description,audio_path,cover_path,plays,likes,created_at").eq("published",true).order("created_at",{ascending:false});
+  if(error){
+    $("songs").innerHTML='<p class="muted">Impossible de charger les chansons. Vérifie les paramètres Supabase.</p>';
+    console.error("Erreur chargement songs:",error);return;
+  }
+  songsCache=data||[];
+  if(!songsCache.length){$("songs").innerHTML='<p class="muted">Aucune chanson publiée pour le moment. Reviens bientôt !</p>';return}
+  $("songs").innerHTML=songsCache.map(s=>`
+    <article class="song" data-id="${safeText(s.id)}">
+      ${s.cover_path?`<img class="cover" src="${safeText(publicUrl("music-covers",s.cover_path))}" alt="Pochette">`:'<div class="cover">♫</div>'}
+      <h3>${safeText(s.title)}</h3>
+      <p class="muted">${safeText(s.artist)} · ▶ ${Number(s.plays)||0} lectures · ♥ ${Number(s.likes)||0}</p>
+    </article>`).join("");
+  document.querySelectorAll(".song[data-id]").forEach(el=>el.addEventListener("click",()=>openSong(el.dataset.id)));
 }
+
 async function openSong(id){
- const s=songsCache.find(x=>x.id===id);if(!s)return;currentSong=s;
- $("songs").classList.add("hide");$("detail").classList.add("show");
- $("detailTitle").textContent=s.title;$("detailArtist").textContent=s.artist;$("detailDescription").textContent=s.description||"";
- const cover=publicUrl("music-covers",s.cover_path);$("detailCover").src=cover;$("detailCover").style.display=cover?"block":"none";
- $("audio").src=publicUrl("music-audio",s.audio_path);$("plays").textContent=Number(s.plays)||0;$("likes").textContent=Number(s.likes)||0;
- $("commentStatus").textContent="";await loadComments(id);
- const {data,error}=await db.rpc("increment_song_play",{song_id:id});
- if(!error){s.plays=(Number(s.plays)||0)+1;$("plays").textContent=s.plays;loadSongs()}else console.error("Compteur de lecture:",error);
- location.hash="song-"+id;
+  const s=songsCache.find(x=>x.id===id);if(!s)return;currentSong=s;
+  $("songs").classList.add("hide");$("detail").classList.add("show");
+  $("detailTitle").textContent=s.title;$("detailArtist").textContent=s.artist;$("detailDescription").textContent=s.description||"";
+  const cover=publicUrl("music-covers",s.cover_path);$("detailCover").src=cover;$("detailCover").style.display=cover?"block":"none";
+  $("audio").src=publicUrl("music-audio",s.audio_path);
+  $("plays").textContent=Number(s.plays)||0;$("likes").textContent=Number(s.likes)||0;
+  $("commentStatus").textContent="";await loadComments(id);
+  const {error}=await db.rpc("increment_song_play",{song_id:id});
+  if(!error){s.plays=(Number(s.plays)||0)+1;$("plays").textContent=s.plays;loadSongs()}
+  else console.error("Erreur compteur lectures:",error);
+  history.replaceState(null,"","#song-"+id);
 }
 async function loadComments(id){
- const {data,error}=await db.from("song_comments").select("visitor_name,comment,created_at").eq("song_id",id).order("created_at",{ascending:false});
- if(error){$("comments").textContent="Impossible de charger les commentaires.";return}
- $("comments").innerHTML=(data||[]).map(c=>`<div class="comment"><b>${safeText(c.visitor_name)}</b><p>${safeText(c.comment)}</p></div>`).join("")||'<p class="muted">Aucun commentaire pour le moment.</p>';
+  const {data,error}=await db.from("song_comments").select("visitor_name,comment,created_at").eq("song_id",id).order("created_at",{ascending:false});
+  if(error){$("comments").textContent="Impossible de charger les commentaires.";console.error(error);return}
+  $("comments").innerHTML=(data||[]).map(c=>`<div class="comment"><b>${safeText(c.visitor_name)}</b><p>${safeText(c.comment)}</p></div>`).join("")||'<p class="muted">Aucun commentaire pour le moment.</p>';
 }
-$("back").addEventListener("click",()=>{ $("audio").pause();$("audio").removeAttribute("src");$("detail").classList.remove("show");$("songs").classList.remove("hide");location.hash="community";loadSongs()});
+$("back").addEventListener("click",()=>{
+  $("audio").pause();$("audio").removeAttribute("src");$("detail").classList.remove("show");$("songs").classList.remove("hide");
+  history.replaceState(null,"","#community");loadSongs();
+});
 $("like").addEventListener("click",async()=>{
- if(!currentSong)return;$("like").disabled=true;
- const {data,error}=await db.rpc("toggle_song_like",{p_song_id:currentSong.id,p_visitor_id:visitorId()});
- if(error){alert("Le like n'a pas pu être enregistré. Réessaie.");console.error(error)}else{$("likes").textContent=data;currentSong.likes=data;loadSongs()}
- $("like").disabled=false;
+  if(!currentSong)return;$("like").disabled=true;
+  const {data,error}=await db.rpc("toggle_song_like",{p_song_id:currentSong.id,p_visitor_id:visitorId()});
+  if(error){alert("Le like n'a pas pu être enregistré. Réessaie.");console.error("Erreur like:",error)}
+  else{$("likes").textContent=data;currentSong.likes=data;await loadSongs()}
+  $("like").disabled=false;
 });
 $("commentform").addEventListener("submit",async e=>{
- e.preventDefault();if(!currentSong)return;const name=$("commentName").value.trim(),comment=$("commentText").value.trim();
- if(name.length<2||!comment)return;const {error}=await db.from("song_comments").insert({song_id:currentSong.id,visitor_name:name,comment});
- if(error){showStatus("commentStatus","Impossible de publier le commentaire.");console.error(error);return}
- $("commentText").value="";showStatus("commentStatus","Commentaire publié.");await loadComments(currentSong.id);
+  e.preventDefault();if(!currentSong)return;
+  const name=$("commentName").value.trim(),comment=$("commentText").value.trim();
+  if(name.length<2||!comment)return;
+  const {error}=await db.from("song_comments").insert({song_id:currentSong.id,visitor_name:name,comment});
+  if(error){showStatus("commentStatus","Impossible de publier le commentaire.");console.error("Erreur commentaire:",error);return}
+  $("commentText").value="";showStatus("commentStatus","Commentaire publié.");await loadComments(currentSong.id);
 });
-$("order").addEventListener("submit",e=>{e.preventDefault();let txt=`Bonjour, je voudrais commander une chanson personnalisée.\nNom: ${$("client").value}\nWhatsApp: ${$("whatsapp").value}\nStyle: ${$("style").value}\nVoix: ${$("voice").value}\nAmbiance: ${$("mood").value}\nDurée: ${$("duration").value}\nHistoire: ${$("story").value}\nDédicaces: ${$("dedication").value}`;window.open("https://wa.me/237674145814?text="+encodeURIComponent(txt),"_blank")});
+$("order").addEventListener("submit",e=>{
+  e.preventDefault();
+  const txt=`Bonjour, je voudrais commander une chanson personnalisée.\nNom: ${$("client").value}\nWhatsApp: ${$("whatsapp").value}\nStyle: ${$("style").value}\nVoix: ${$("voice").value}\nAmbiance: ${$("mood").value}\nDurée: ${$("duration").value}\nHistoire: ${$("story").value}\nDédicaces: ${$("dedication").value}`;
+  window.open("https://wa.me/237674145814?text="+encodeURIComponent(txt),"_blank");
+});
+
 async function updateAuthUI(){
- const {data}=await db.auth.getSession();const logged=!!data.session;
- $("loginBox").hidden=logged;$("publishBox").hidden=!logged;
+  const {data,error}=await db.auth.getSession();
+  if(error)console.error("Erreur session:",error);
+  const logged=!!data?.session;
+  $("loginBox").hidden=logged;$("publishBox").hidden=!logged;
 }
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();showStatus("loginStatus","Connexion…");const {error}=await db.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});if(error){showStatus("loginStatus","Connexion refusée : vérifie ton email et ton mot de passe.");console.error(error)}else{showStatus("loginStatus","Connecté.");await updateAuthUI()}});
-$("logout").addEventListener("click",async()=>{await db.auth.signOut();await updateAuthUI()});
-$("publishForm").addEventListener("submit",async e=>{
- e.preventDefault();const audioFile=$("songAudio").files[0],coverFile=$("songCover").files[0];if(!audioFile)return;
- const {data:sessionData}=await db.auth.getSession();if(!sessionData.session){showStatus("publishStatus","Connecte-toi d'abord.");return}
- const id=crypto.randomUUID(),audioPath=`${id}/${Date.now()}-${audioFile.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
- showStatus("publishStatus","Téléversement de l'audio…");
- const audioUp=await db.storage.from("music-audio").upload(audioPath,audioFile,{contentType:audioFile.type||"audio/mpeg",upsert:false});
- if(audioUp.error){showStatus("publishStatus","Erreur audio : "+audioUp.error.message);return}
- let coverPath=null;
- if(coverFile){showStatus("publishStatus","Téléversement de la pochette…");coverPath=`${id}/${Date.now()}-${coverFile.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;const coverUp=await db.storage.from("music-covers").upload(coverPath,coverFile,{contentType:coverFile.type,upsert:false});if(coverUp.error){showStatus("publishStatus","Erreur pochette : "+coverUp.error.message);return}}
- showStatus("publishStatus","Enregistrement de la chanson…");
- const {error}=await db.from("songs").insert({title:$("songTitle").value.trim(),artist:$("songArtist").value.trim(),description:$("songDescription").value.trim(),audio_path:audioPath,cover_path:coverPath,published:true});
- if(error){showStatus("publishStatus","Fichiers envoyés, mais publication impossible : "+error.message);console.error(error);return}
- $("publishForm").reset();showStatus("publishStatus","Chanson publiée avec succès !");await loadSongs();
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();showStatus("loginStatus","Connexion…");
+  const {error}=await db.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});
+  if(error){showStatus("loginStatus","Connexion refusée : vérifie ton email et ton mot de passe.");console.error("Erreur connexion admin:",error)}
+  else{showStatus("loginStatus","Connecté.");await updateAuthUI()}
 });
+$("logout").addEventListener("click",async()=>{await db.auth.signOut();await updateAuthUI()});
+
+$("publishForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const audioFile=$("songAudio").files[0],coverFile=$("songCover").files[0];
+  if(!audioFile){showStatus("publishStatus","Choisis un fichier audio.");return}
+  const {data:sessionData}=await db.auth.getSession();
+  if(!sessionData.session){showStatus("publishStatus","Connecte-toi d'abord.");return}
+  const id=crypto.randomUUID();
+  const cleanName=f=>f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const audioPath=`${id}/${Date.now()}-${cleanName(audioFile)}`;
+  showStatus("publishStatus","Téléversement de l'audio…");
+  const audioUp=await db.storage.from("music-audio").upload(audioPath,audioFile,{contentType:audioFile.type||"audio/mpeg",upsert:false});
+  if(audioUp.error){showStatus("publishStatus","Erreur audio : "+audioUp.error.message);return}
+  let coverPath=null;
+  if(coverFile){
+    showStatus("publishStatus","Téléversement de la pochette…");
+    coverPath=`${id}/${Date.now()}-${cleanName(coverFile)}`;
+    const coverUp=await db.storage.from("music-covers").upload(coverPath,coverFile,{contentType:coverFile.type||"image/jpeg",upsert:false});
+    if(coverUp.error){showStatus("publishStatus","Erreur pochette : "+coverUp.error.message);return}
+  }
+  showStatus("publishStatus","Enregistrement de la chanson…");
+  const {error}=await db.from("songs").insert({
+    title:$("songTitle").value.trim(),artist:$("songArtist").value.trim(),
+    description:$("songDescription").value.trim(),audio_path:audioPath,cover_path:coverPath,published:true
+  });
+  if(error){showStatus("publishStatus","Fichiers envoyés, mais publication impossible : "+error.message);console.error("Erreur publication:",error);return}
+  $("publishForm").reset();showStatus("publishStatus","Chanson publiée avec succès !");await loadSongs();
+});
+
 db.auth.onAuthStateChange(()=>{updateAuthUI()});
-$("audio").addEventListener("error",()=>{if(currentSong)console.warn("Fichier audio indisponible pour",currentSong.title)});
-updateAuthUI();loadSongs();
+updateAuthUI();
+loadSongs();
+if(location.hash==="#admin")showSection("admin");
 </script>
-</body></html>
+</body>
+</html>
