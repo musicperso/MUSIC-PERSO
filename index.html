@@ -140,4 +140,58 @@ $("menuToggle").addEventListener("click",()=>$("mainNav").classList.toggle("open
 document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>$("mainNav").classList.remove("open")));
 const SITE_BASE="/MUSIC-PERSO/";
 function pageUrl(page){return SITE_BASE+(page?"?page="+encodeURIComponent(page):"")}
-function goPage(page
+function goPage(page){location.assign(pageUrl(page))}
+document.addEventListener("click",e=>{const a=e.target.closest('a[href*="?page="]');if(!a)return;const u=new URL(a.href,location.origin);if(u.pathname!==SITE_BASE)return;e.preventDefault();goPage(u.searchParams.get("page")||"home")});
+function setPage(page){document.body.dataset.page=page;document.title="MUSIC PERSO — "+({home:"Accueil",creations:"Nos créations",order:"Commander",community:"Community",contact:"Contact",admin:"Administration",song:"Chanson"}[page]||"Accueil");}
+function visitorId(){let id=localStorage.getItem("musicperso_visitor");if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());localStorage.setItem("musicperso_visitor",id)}return id}
+function safeText(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function publicUrl(bucket,path){return path?db.storage.from(bucket).getPublicUrl(path).data.publicUrl:""}
+function showStatus(id,msg){$(id).textContent=msg}
+async function loadSongs(){
+ $("songs").innerHTML='<p class="muted">Chargement des chansons…</p>';
+ const {data,error}=await db.from("songs").select("id,title,artist,description,audio_path,cover_path,plays,likes,created_at").eq("published",true).order("created_at",{ascending:false});
+ if(error){$("songs").innerHTML='<p class="muted">Impossible de charger les chansons. Vérifie les paramètres Supabase.</p>';console.error(error);return}
+ songsCache=data||[];if(!songsCache.length){$("songs").innerHTML='<p class="muted">Aucune chanson publiée pour le moment. Reviens bientôt !</p>';return}
+ $("songs").innerHTML=songsCache.map(s=>'<article class="song" data-id="'+safeText(s.id)+'">'+(s.cover_path?'<img class="cover" src="'+safeText(publicUrl("music-covers",s.cover_path))+'" alt="Pochette">':'<div class="cover">♫</div>')+'<h3>'+safeText(s.title)+'</h3><p class="muted">'+safeText(s.artist)+'</p><div class="meta"><span>▶ '+(Number(s.plays)||0)+' lectures</span><span>♥ '+(Number(s.likes)||0)+'</span></div></article>').join("");
+ document.querySelectorAll(".song[data-id]").forEach(el=>el.addEventListener("click",()=>{const song=songsCache.find(x=>x.id===el.dataset.id);location.href=location.pathname.replace(/\/$/,"")+"/chanson/"+encodeURIComponent(slugify(song?.title||el.dataset.id))+"?id="+encodeURIComponent(el.dataset.id);}));
+}
+function slugify(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+async function openSong(id){
+ const s=songsCache.find(x=>x.id===id);if(!s)return;currentSong=s;setPage("song");$("songs").classList.add("hide");$("detail").classList.add("show");
+ $("detailTitle").textContent=s.title;$("detailArtist").textContent=s.artist;$("detailDescription").textContent=s.description||"";
+ const cover=publicUrl("music-covers",s.cover_path);$("detailCover").src=cover;$("detailCover").style.display=cover?"block":"none";$("audio").src=publicUrl("music-audio",s.audio_path);
+ $("plays").textContent=Number(s.plays)||0;$("likes").textContent=Number(s.likes)||0;$("commentStatus").textContent="";await loadComments(id);
+ const {error}=await db.rpc("increment_song_play",{song_id:id});if(!error){s.plays=(Number(s.plays)||0)+1;$("plays").textContent=s.plays;loadSongs()}else console.error(error);
+ history.replaceState(null,"",location.pathname.replace(/\/$/,"")+"/chanson/"+encodeURIComponent(slugify(s.title))+"?id="+encodeURIComponent(id));
+}
+async function loadComments(id){
+ const {data,error}=await db.from("song_comments").select("visitor_name,comment,created_at").eq("song_id",id).order("created_at",{ascending:false});
+ if(error){$("comments").textContent="Impossible de charger les commentaires.";console.error(error);return}
+ $("comments").innerHTML=(data||[]).map(c=>'<div class="comment"><b>'+safeText(c.visitor_name)+'</b><p>'+safeText(c.comment)+'</p></div>').join("")||'<p class="muted">Aucun commentaire pour le moment.</p>';
+}
+$("back").addEventListener("click",()=>goPage("creations"));
+$("like").addEventListener("click",async()=>{if(!currentSong)return;$("like").disabled=true;const {data,error}=await db.rpc("toggle_song_like",{p_song_id:currentSong.id,p_visitor_id:visitorId()});if(error){alert("Le like n'a pas pu être enregistré. Réessaie.");console.error(error)}else{$("likes").textContent=data;currentSong.likes=data;await loadSongs()}$("like").disabled=false});
+$("commentform").addEventListener("submit",async e=>{e.preventDefault();if(!currentSong)return;const name=$("commentName").value.trim(),comment=$("commentText").value.trim();if(name.length<2||!comment)return;const {error}=await db.from("song_comments").insert({song_id:currentSong.id,visitor_name:name,comment});if(error){showStatus("commentStatus","Impossible de publier le commentaire.");console.error(error);return}$("commentText").value="";showStatus("commentStatus","Commentaire publié.");await loadComments(currentSong.id)});
+$("orderForm").addEventListener("submit",e=>{e.preventDefault();const txt="Bonjour MUSIC PERSO, je souhaite commander une chanson personnalisée.\n\nNom : "+$("client").value.trim()+"\nNuméro WhatsApp : "+$("whatsapp").value.trim()+"\nStyle musical : "+$("style").value.trim()+"\nVoix : "+$("voice").value+"\nAmbiance : "+$("mood").value.trim()+"\nDurée : "+$("duration").value+"\nHistoire / thème : "+$("story").value.trim()+"\nPrénoms / dédicaces : "+$("dedication").value.trim();$("messengerMessage").value=txt;$("messengerDraft").hidden=false;$("messengerDraft").scrollIntoView({behavior:"smooth",block:"center"});showStatus("copyStatus","Votre texte est prêt. Copiez-le puis envoyez-le dans Messenger.")});
+$("copyRequest").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("messengerMessage").value);showStatus("copyStatus","Message copié ! Ouvrez Messenger pour l'envoyer.")}catch(err){$("messengerMessage").focus();$("messengerMessage").select();showStatus("copyStatus","Sélectionnez le texte puis choisissez Copier.")}});
+async function updateAuthUI(){const {data,error}=await db.auth.getSession();if(error)console.error(error);const logged=!!data?.session;$("loginBox").hidden=logged;$("publishBox").hidden=!logged}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();showStatus("loginStatus","Connexion…");const {error}=await db.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});if(error){showStatus("loginStatus","Connexion refusée : vérifie ton email et ton mot de passe.");console.error(error)}else{showStatus("loginStatus","Connecté.");await updateAuthUI()}});
+$("logout").addEventListener("click",async()=>{await db.auth.signOut();await updateAuthUI()});
+$("publishForm").addEventListener("submit",async e=>{
+ e.preventDefault();const audioFile=$("songAudio").files[0],coverFile=$("songCover").files[0];if(!audioFile){showStatus("publishStatus","Choisis un fichier audio.");return}
+ const {data:sessionData}=await db.auth.getSession();if(!sessionData.session){showStatus("publishStatus","Connecte-toi d'abord.");return}
+ const id=crypto.randomUUID(),cleanName=f=>f.name.replace(/[^a-zA-Z0-9._-]/g,"_"),audioPath=id+"/"+Date.now()+"-"+cleanName(audioFile);
+ showStatus("publishStatus","Téléversement de l'audio…");const audioUp=await db.storage.from("music-audio").upload(audioPath,audioFile,{contentType:audioFile.type||"audio/mpeg",upsert:false});if(audioUp.error){showStatus("publishStatus","Erreur audio : "+audioUp.error.message);return}
+ let coverPath=null;if(coverFile){showStatus("publishStatus","Téléversement de la pochette…");coverPath=id+"/"+Date.now()+"-"+cleanName(coverFile);const coverUp=await db.storage.from("music-covers").upload(coverPath,coverFile,{contentType:coverFile.type||"image/jpeg",upsert:false});if(coverUp.error){showStatus("publishStatus","Erreur pochette : "+coverUp.error.message);return}}
+ showStatus("publishStatus","Enregistrement de la chanson…");const {error}=await db.from("songs").insert({title:$("songTitle").value.trim(),artist:$("songArtist").value.trim(),description:$("songDescription").value.trim(),audio_path:audioPath,cover_path:coverPath,published:true});
+ if(error){showStatus("publishStatus","Fichiers envoyés, mais publication impossible : "+error.message);console.error(error);return}
+ $("publishForm").reset();showStatus("publishStatus","Chanson publiée avec succès !");await loadSongs();
+});
+db.auth.onAuthStateChange(()=>{updateAuthUI()});updateAuthUI();
+const params=new URLSearchParams(location.search),songId=params.get("id"),songSlug=params.get("songSlug");
+const allowedPages=["home","creations","order","community","contact","admin"];
+const requestedPage=allowedPages.includes(params.get("page"))?params.get("page"):"home";
+setPage(songId||songSlug?"song":requestedPage);
+loadSongs().then(()=>{const found=songId?songsCache.find(s=>s.id===songId):songSlug?songsCache.find(s=>slugify(s.title)===songSlug):null;if(songId||songSlug){if(found)openSong(found.id);else{$("detail").classList.add("show");$("songs").classList.add("hide");$("detailTitle").textContent="Chanson introuvable";$("detailDescription").textContent="Cette chanson n'est plus disponible ou le lien est incorrect.";}}});
+</script>
+</body></html>
